@@ -1,15 +1,21 @@
 public class Main {
-
     public static void main(String[] args) {
+        // Создаем студента с заглушкой
+        GradeCheck plug = new Plug();
+        Student student = new Student("Иван", plug);
 
-        // Создаём студента
-        Student st1 = new Student("Пётр");
+        // Добавляем оценки
+        student.addGrade(3); // Валидная оценка
+        student.addGrade(4); // Валидная оценка
 
-        // Добавляем ему оценки
-        st1.addGrade(2);
-        st1.addGrade(3);
-        st1.addGrade(4);
-        System.out.println("\nСтудент 1 с оценками");
-        System.out.println(st1);
+        try {
+            student.addGrade(1); // Невалидная оценка
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        // Получаем рейтинг
+        System.out.println("Рейтинг студента: " + student.rating());
+        System.out.println("Оценки: " + student.getGrades());
     }
 }

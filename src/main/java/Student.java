@@ -1,62 +1,46 @@
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
+@ToString
+@EqualsAndHashCode
 public class Student {
+
+    @Getter
+    @Setter
     private String name;
-    private List<Integer> grades= new ArrayList<>();
+    private List<Integer> grades = new ArrayList<>();
 
-    public Student(String name) {
+    @Getter
+    @Setter
+    private GradeCheck gradeCheck;
+
+    public Student(String name, GradeCheck gradeCheck) {
         this.name = name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getName() {
-        return name;
+        this.gradeCheck = gradeCheck;
     }
 
     public List<Integer> getGrades() {
-        return new ArrayList<>(grades); // Возвращаем копию
+        return new ArrayList<>(grades);
     }
 
     public void addGrade(int grade) {
-        if (grade < 2 || grade > 5) {
+        if (!gradeCheck.checkGrade(grade)) {
             throw new IllegalArgumentException(grade + " is wrong grade");
         }
         grades.add(grade);
     }
 
-    @Override
-    public int hashCode() {
-        int hash = 7;
-        hash = 13 * hash + Objects.hashCode(this.name);
-        hash = 13 * hash + Objects.hashCode(this.grades);
-        return hash;
+    public int rating() {
+        int sum = grades.stream().mapToInt(x -> x).sum();
+        return gradeCheck.calculateRating(sum);
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final Student other = (Student) obj;
-        if (!Objects.equals(this.name, other.name)) {
-            return false;
-        }
-        return Objects.equals(this.grades, other.grades);
-    }
-
-    @Override
-    public String toString() {
-        return "Student{" + "name=" + name + ", marks=" + grades + '}';
+    public void setGradeCheck(GradeCheck gradeCheck) {
+        this.gradeCheck = gradeCheck;
     }
 }
