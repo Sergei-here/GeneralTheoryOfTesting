@@ -1,12 +1,14 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class Test {
+public class StudentTests {
 
     private Student st1;
     private Student st2;
@@ -26,7 +28,7 @@ public class Test {
         st2.addGrade(5);
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Конструктор Student")
     public void testConstructor() {
         Student student = new Student("Иван");
@@ -34,14 +36,14 @@ public class Test {
         assertTrue(student.getGrades().isEmpty());
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Получение имени студента")
     public void testGetName() {
         assertEquals("Пётр", st1.getName());
         assertEquals("Маша", st2.getName());
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Изменение имени студента")
     public void testSetName() {
         st1.setName("Коля");
@@ -51,7 +53,7 @@ public class Test {
         assertNull(st1.getName());
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Добавление корректных оценок")
     public void testAddValidGrades() {
         Student student = new Student("Тест");
@@ -65,7 +67,7 @@ public class Test {
         assertTrue(student.getGrades().containsAll(Arrays.asList(2, 3, 4, 5)));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Добавление некорректной оценки (слишком низкой)")
     public void testAddTooLowGrade() {
         Student student = new Student("Тест");
@@ -77,7 +79,7 @@ public class Test {
         assertTrue(exception.getMessage().contains("1 is wrong grade"));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Добавление некорректной оценки (слишком высокой)")
     public void testAddTooHighGrade() {
         Student student = new Student("Тест");
@@ -89,7 +91,7 @@ public class Test {
         assertTrue(exception.getMessage().contains("6 is wrong grade"));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Добавление некорректной оценки (отрицательной)")
     public void testAddNegativeGrade() {
         Student student = new Student("Тест");
@@ -101,7 +103,7 @@ public class Test {
         assertTrue(exception.getMessage().contains("-1 is wrong grade"));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Equals: одинаковые студенты")
     public void testEqualsSameStudents() {
         Student student1 = new Student("Иван");
@@ -116,7 +118,7 @@ public class Test {
         assertTrue(student2.equals(student1)); // симметричность
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Equals: разные имена")
     public void testEqualsDifferentNames() {
         Student student1 = new Student("Иван");
@@ -125,7 +127,7 @@ public class Test {
         assertFalse(student1.equals(student2));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Equals: разные оценки")
     public void testEqualsDifferentGrades() {
         Student student1 = new Student("Иван");
@@ -137,27 +139,27 @@ public class Test {
         assertFalse(student1.equals(student2));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Equals: один студент null")
     public void testEqualsWithNull() {
         assertFalse(st1.equals(null));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Equals: сравнение с другим классом")
     public void testEqualsDifferentClass() {
         assertFalse(st1.equals("строка"));
         assertFalse(st1.equals(123));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Equals: сравнение с самим собой")
     public void testEqualsSameObject() {
         Student student = new Student("Иван");
         assertTrue(student.equals(student));
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("HashCode: одинаковые объекты - одинаковый хэш")
     public void testHashCodeConsistency() {
         Student student1 = new Student("Иван");
@@ -169,7 +171,7 @@ public class Test {
         assertEquals(student1.hashCode(), student2.hashCode());
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("HashCode: разные студенты - разные хэши (скорее всего)")
     public void testHashCodeDifferentStudents() {
         // Не гарантировано, но очень вероятно
@@ -177,7 +179,7 @@ public class Test {
     }
 
 
-    @org.junit.jupiter.api.Test
+    @Test
     @DisplayName("Проверка GetGrades")
     public void checkGetGrades() {
 
@@ -189,17 +191,30 @@ public class Test {
     }
 
 
-    @org.junit.jupiter.api.Test()
+    @Test
     @DisplayName("Проверка инкапсуляции")
     public void checkEncapsulation() {
+        // Сохраняем исходные оценки
+        List<Integer> originalGrades = new ArrayList<>(st1.getGrades());
+        int originalSize = originalGrades.size();
 
-        List<Integer> grades = st1.getGrades();
+        // Получаем копию списка оценок
+        List<Integer> gradesCopy = st1.getGrades();
+
         // Пытаемся изменить копию
-        try {
-            grades.add(3); // Добавляем в копию
-        } catch (Exception e) {
-            // Если выбросило исключение - хорошо (список защищен)
-        }
+        gradesCopy.add(5); // Добавляем новую оценку в копию
+        gradesCopy.remove(0); // Удаляем первый элемент из копии
+
+        // Проверяем, что оригинальный список у студента НЕ изменился
+        assertEquals(originalSize, st1.getGrades().size(),
+                "Размер списка оценок у студента не должен измениться");
+
+        assertEquals(originalGrades, st1.getGrades(),
+                "Список оценок у студента должен остаться неизменным");
+
+        // Дополнительная проверка: убедимся, что это разные объекты
+        assertNotSame(gradesCopy, st1.getGrades(),
+                "Метод getGrades() должен возвращать новый список, а не оригинальный");
     }
 }
 
