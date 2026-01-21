@@ -1,7 +1,4 @@
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,33 +11,23 @@ public class Student {
     @Setter
     private String name;
     private List<Integer> grades = new ArrayList<>();
+    private GradeCheck gradeChecker;
 
-    @Getter
-    @Setter
-    private GradeCheck gradeCheck;
-
-    public Student(String name, GradeCheck gradeCheck) {
+    // Конструктор для тестов (с заглушкой)
+    public Student(String name, GradeCheck gradeChecker) {
         this.name = name;
-        this.gradeCheck = gradeCheck;
+        this.gradeChecker = gradeChecker;
     }
 
     public List<Integer> getGrades() {
         return new ArrayList<>(grades);
     }
 
+    @SneakyThrows
     public void addGrade(int grade) {
-        if (!gradeCheck.checkGrade(grade)) {
+        if (!gradeChecker.checkGrade(grade)) {
             throw new IllegalArgumentException(grade + " is wrong grade");
         }
         grades.add(grade);
-    }
-
-    public int rating() {
-        int sum = grades.stream().mapToInt(x -> x).sum();
-        return gradeCheck.calculateRating(sum);
-    }
-
-    public void setGradeCheck(GradeCheck gradeCheck) {
-        this.gradeCheck = gradeCheck;
     }
 }
